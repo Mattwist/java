@@ -1,0 +1,664 @@
+Задание 1 Практика 3.1
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class ScoreCounter extends JFrame {
+    private int milan = 0;
+    private int madrid = 0;
+
+    private JLabel resultLabel = new JLabel("Result: 0 X 0");
+    private JLabel lastScorer  = new JLabel("Last Scorer: N/A");
+    private JLabel winnerLabel = new JLabel("Winner: DRAW");
+
+    ScoreCounter() {
+        super("Milan — Madrid");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new GridLayout(5, 1, 5, 5));
+        setSize(320, 240);
+        setLocationRelativeTo(null);
+
+        JButton milanBtn  = new JButton("AC Milan");
+        JButton madridBtn = new JButton("Real Madrid");
+
+        resultLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        lastScorer.setHorizontalAlignment(SwingConstants.CENTER);
+        winnerLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        resultLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        winnerLabel.setFont(new Font("Arial", Font.BOLD, 16));
+
+        add(milanBtn);
+        add(madridBtn);
+        add(resultLabel);
+        add(lastScorer);
+        add(winnerLabel);
+
+        milanBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                milan++;
+                update("AC Milan");
+            }
+        });
+
+        madridBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                madrid++;
+                update("Real Madrid");
+            }
+        });
+
+        setVisible(true);
+    }
+
+    private void update(String scorer) {
+        resultLabel.setText("Result: " + milan + " X " + madrid);
+        lastScorer.setText("Last Scorer: " + scorer);
+
+        if (milan > madrid)      winnerLabel.setText("Winner: AC Milan");
+        else if (madrid > milan) winnerLabel.setText("Winner: Real Madrid");
+        else                     winnerLabel.setText("Winner: DRAW");
+    }
+
+    public static void main(String[] args) {
+        new ScoreCounter();
+    }
+}
+Задание 3.2
+import javax.swing.*;
+import java.awt.*;
+import java.util.Random;
+
+// ---------- Абстрактный класс ----------
+abstract class Shape {
+    protected Color color;
+    protected int x, y;
+    protected int size;
+
+    Shape(Color color, int x, int y, int size) {
+        this.color = color;
+        this.x = x;
+        this.y = y;
+        this.size = size;
+    }
+
+    public abstract void draw(Graphics g);
+}
+
+// ---------- Круг ----------
+class CircleShape extends Shape {
+    CircleShape(Color c, int x, int y, int s) { super(c, x, y, s); }
+
+    @Override
+    public void draw(Graphics g) {
+        g.setColor(color);
+        g.fillOval(x, y, size, size);
+    }
+}
+
+// ---------- Квадрат ----------
+class SquareShape extends Shape {
+    SquareShape(Color c, int x, int y, int s) { super(c, x, y, s); }
+
+    @Override
+    public void draw(Graphics g) {
+        g.setColor(color);
+        g.fillRect(x, y, size, size);
+    }
+}
+
+// ---------- Прямоугольник ----------
+class RectShape extends Shape {
+    RectShape(Color c, int x, int y, int s) { super(c, x, y, s); }
+
+    @Override
+    public void draw(Graphics g) {
+        g.setColor(color);
+        g.fillRect(x, y, size * 2, size);
+    }
+}
+
+// ---------- Панель с фигурами ----------
+class ShapesPanel extends JPanel {
+    private Shape[] shapes = new Shape[20];
+    private Random rnd = new Random();
+
+    ShapesPanel() {
+        for (int i = 0; i < 20; i++) {
+            Color c = new Color(rnd.nextInt(256), rnd.nextInt(256), rnd.nextInt(256));
+            int x = rnd.nextInt(650);
+            int y = rnd.nextInt(400);
+            int s = 20 + rnd.nextInt(40);
+
+            switch (rnd.nextInt(3)) {
+                case 0: shapes[i] = new CircleShape(c, x, y, s); break;
+                case 1: shapes[i] = new SquareShape(c, x, y, s); break;
+                default: shapes[i] = new RectShape(c, x, y, s); break;
+            }
+        }
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        for (Shape s : shapes) s.draw(g);
+    }
+}
+
+public class RandomShapes extends JFrame {
+    RandomShapes() {
+        super("20 случайных фигур");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(700, 500);
+        setLocationRelativeTo(null);
+        add(new ShapesPanel());
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new RandomShapes();
+    }
+}
+Задание 3.3
+import javax.swing.*;
+import java.awt.*;
+import java.io.File;
+
+public class ImageViewer extends JFrame {
+    ImageViewer(String path) {
+        super("Просмотр изображения");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(600, 450);
+        setLocationRelativeTo(null);
+
+        if (path == null || !new File(path).exists()) {
+            add(new JLabel("Файл не найден: " + path, SwingConstants.CENTER));
+        } else {
+            // Масштабируем под окно
+            ImageIcon icon = new ImageIcon(path);
+            Image img = icon.getImage().getScaledInstance(
+                    580, 400, Image.SCALE_SMOOTH);
+            add(new JLabel(new ImageIcon(img)));
+        }
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        String path = args.length > 0 ? args[0] : null;
+        new ImageViewer(path);
+    }
+}
+Задание 3.4
+import javax.swing.*;
+import java.awt.*;
+
+public class Animation extends JFrame {
+    private ImageIcon[] frames;
+    private int current = 0;
+    private JPanel canvas;
+
+    Animation(String folder, int count) {
+        super("Анимация");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(500, 400);
+        setLocationRelativeTo(null);
+
+        frames = new ImageIcon[count];
+        for (int i = 0; i < count; i++) {
+            frames[i] = new ImageIcon(folder + "/frame" + (i + 1) + ".png");
+        }
+
+        canvas = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                frames[current].paintIcon(this, g, 0, 0);
+            }
+        };
+        add(canvas);
+
+        // Таймер: 100 мс = 10 кадров/сек
+        Timer timer = new Timer(100, e -> {
+            current = (current + 1) % frames.length;
+            canvas.repaint();
+        });
+        timer.start();
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        // 8 кадров из папки "anim"
+        new Animation("anim", 8);
+    }
+}
+Практика 3.2 задание 1
+public class F {
+    int i;                      // поле экземпляра
+    static String s;            // статическое поле
+
+    void imethod() { }          // метод экземпляра
+    static void smethod() { }   // статический метод
+}
+public class Task1Demo {
+    public static void main(String[] args) {
+        F f = new F();
+
+        System.out.println(f.i);        // 1 — OK
+        System.out.println(f.s);        // 2 — OK (плохой стиль)
+        f.imethod();                    // 3 — OK
+        f.smethod();                    // 4 — OK (плохой стиль)
+        // System.out.println(F.i);    // 5 — ОШИБКА
+        System.out.println(F.s);        // 6 — OK
+        // F.imethod();                 // 7 — ОШИБКА
+        F.smethod();                    // 8 — OK
+    }
+}
+задание 3.2
+public class Test {
+    int count;
+
+    public static void main(String[] args) {
+        // ...
+    }
+
+    public int getCount() {
+        return count;
+    }
+
+    public static int factorial(int n) {
+        int result = 1;
+        for (int i = 1; i <= n; i++)
+            result *= i;
+        return result;
+    }
+}
+задание 3.3
+class Circle {
+    private double r;
+
+    Circle(double r) { this.r = r; }
+
+    public double getArea() { return Math.PI * r * r; }
+}
+
+public class C {
+    Circle c = new Circle(5);
+
+    public static void main(String[] args) {
+        C obj = new C();       // создаём объект
+        obj.method1();         // зовём метод экземпляра
+    }
+
+    public void method1() {
+        method2(c);            // передаём объект в статический метод
+    }
+
+    public static void method2(Circle c) {
+        System.out.println("What is area " + c.getArea());
+    }
+}
+задание 3.4
+public class TestDate {
+    public static void main(String[] args) {
+        java.util.Date[] dates = new java.util.Date[10];
+
+        for (int i = 0; i < dates.length; i++) {
+            dates[i] = new java.util.Date();
+        }
+
+        System.out.println(dates[0]);
+        System.out.println(dates[0].toString());
+    }
+}
+задание 3.5
+class Circle {
+    private double r;
+
+    Circle(double r) { this.r = r; }
+
+    public double getArea() { return Math.PI * r * r; }
+    public double getR()    { return r; }
+}
+
+public class MaxCircle {
+    public static void main(String[] args) {
+        Circle[] circles = {
+                new Circle(3),
+                new Circle(7.5),
+                new Circle(1.2),
+                new Circle(10),
+                new Circle(5.4)
+        };
+
+        Circle max = circles[0];
+
+        for (Circle c : circles) {
+            if (c.getArea() > max.getArea()) {
+                max = c;
+            }
+        }
+
+        System.out.println("Круг с наибольшей площадью: r = " + max.getR()
+                + ", S = " + max.getArea());
+    }
+}
+задание 3.6
+public class StopWatch {
+    private long startTime;
+    private long endTime;
+
+    public StopWatch() {
+        startTime = System.currentTimeMillis();
+    }
+
+    public long getStartTime() { return startTime; }
+    public long getEndTime()   { return endTime; }
+
+    public void start() {
+        startTime = System.currentTimeMillis();
+    }
+
+    public void stop() {
+        endTime = System.currentTimeMillis();
+    }
+
+    public long getElapsedTime() {
+        if (endTime == 0) {
+            return System.currentTimeMillis() - startTime;
+        }
+        return endTime - startTime;
+    }
+}
+Парктика 3.3 задание 3.1
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class Calculator extends JFrame {
+    private JTextField jta1 = new JTextField(10);
+    private JTextField jta2 = new JTextField(10);
+    private JComboBox<String> operation = new JComboBox<>(new String[]{"+", "-", "*", "/"});
+    private JButton button = new JButton("Вычислить");
+
+    public Calculator() {
+        super("Калькулятор");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new FlowLayout());
+        setSize(350, 180);
+
+        add(new JLabel("1-е число:"));
+        add(jta1);
+        add(new JLabel("2-е число:"));
+        add(jta2);
+        add(new JLabel("Операция:"));
+        add(operation);
+        add(button);
+
+        button.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    double x1 = Double.parseDouble(jta1.getText().trim());
+                    double x2 = Double.parseDouble(jta2.getText().trim());
+                    double result;
+                    String op = (String) operation.getSelectedItem();
+
+                    switch (op) {
+                        case "+": result = x1 + x2; break;
+                        case "-": result = x1 - x2; break;
+                        case "*": result = x1 * x2; break;
+                        case "/":
+                            if (x2 == 0) {
+                                JOptionPane.showMessageDialog(null,
+                                        "Деление на ноль!", "Ошибка",
+                                        JOptionPane.ERROR_MESSAGE);
+                                return;
+                            }
+                            result = x1 / x2;
+                            break;
+                        default: return;
+                    }
+
+                    JOptionPane.showMessageDialog(null,
+                            "Результат = " + result, "Ответ",
+                            JOptionPane.INFORMATION_MESSAGE);
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(null,
+                            "Ошибка в числах!", "Ошибка",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new Calculator();
+    }
+}
+Задание 3.2
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class CountryMenu extends JFrame {
+    private JComboBox<String> combo = new JComboBox<>(
+            new String[]{"Australia", "China", "England", "Russia"});
+    private JTextArea infoArea = new JTextArea(5, 30);
+
+    public CountryMenu() {
+        super("Hello Swing");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new FlowLayout());
+        setSize(400, 220);
+
+        infoArea.setEditable(false);
+        add(combo);
+        add(new JScrollPane(infoArea));
+
+        combo.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String country = (String) combo.getSelectedItem();
+                String text;
+                switch (country) {
+                    case "Australia":
+                        text = "Австралия — столица Канберра, самый маленький континент.";
+                        break;
+                    case "China":
+                        text = "Китай — столица Пекин, самая населённая страна мира.";
+                        break;
+                    case "England":
+                        text = "Англия — столица Лондон, часть Великобритании.";
+                        break;
+                    case "Russia":
+                        text = "Россия — столица Москва, самая большая страна по площади.";
+                        break;
+                    default:
+                        text = "";
+                }
+                infoArea.setText(text);
+            }
+        });
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new CountryMenu();
+    }
+}
+Задание 3.3
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class MenuExample extends JFrame {
+    private JTextArea textArea = new JTextArea(10, 40);
+
+    public MenuExample() {
+        super("Hello Swing");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(500, 400);
+        setLayout(new BorderLayout());
+
+        // --- Меню ---
+        JMenuBar menuBar = new JMenuBar();
+
+        JMenu fileMenu = new JMenu("File");
+        JMenuItem saveItem = new JMenuItem("Сохранить");
+        JMenuItem exitItem = new JMenuItem("Выйти");
+        fileMenu.add(saveItem);
+        fileMenu.addSeparator();
+        fileMenu.add(exitItem);
+
+        JMenu editMenu = new JMenu("Edit");
+        JMenuItem copyItem = new JMenuItem("Копировать");
+        JMenuItem cutItem = new JMenuItem("Вырезать");
+        JMenuItem pasteItem = new JMenuItem("Вставить");
+        editMenu.add(copyItem);
+        editMenu.add(cutItem);
+        editMenu.add(pasteItem);
+
+        JMenu helpMenu = new JMenu("Help");
+        JMenuItem aboutItem = new JMenuItem("О программе");
+        helpMenu.add(aboutItem);
+
+        menuBar.add(fileMenu);
+        menuBar.add(editMenu);
+        menuBar.add(helpMenu);
+        setJMenuBar(menuBar);
+
+        // --- Кнопки ---
+        JButton btn1 = new JButton("Button 1");
+        JButton btn2 = new JButton("Button 2");
+        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 10, 10));
+        buttonPanel.add(btn1);
+        buttonPanel.add(btn2);
+
+        // --- Размещение ---
+        add(buttonPanel, BorderLayout.NORTH);
+        add(new JScrollPane(textArea), BorderLayout.CENTER);
+
+        // --- Обработчики меню ---
+        exitItem.addActionListener(e -> System.exit(0));
+
+        saveItem.addActionListener(e -> JOptionPane.showMessageDialog(
+                this, "Файл сохранён (имитация).", "Сохранить",
+                JOptionPane.INFORMATION_MESSAGE));
+
+        copyItem.addActionListener(e -> textArea.copy());
+        cutItem.addActionListener(e -> textArea.cut());
+        pasteItem.addActionListener(e -> textArea.paste());
+
+        aboutItem.addActionListener(e -> JOptionPane.showMessageDialog(
+                this, "Пример меню на Swing.\nПрактическая работа №15.",
+                "О программе", JOptionPane.INFORMATION_MESSAGE));
+
+        // --- Обработчики кнопок ---
+        btn1.addActionListener(e -> textArea.append("Нажата Button 1\n"));
+        btn2.addActionListener(e -> textArea.append("Нажата Button 2\n"));
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new MenuExample();
+    }
+}
+Задание 3.4
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class SimpleCalculator extends JFrame {
+    private JTextField display = new JTextField();
+    private JPanel panel = new JPanel(new GridLayout(4, 4, 5, 5));
+
+    private double result = 0;
+    private String lastOp = "=";
+    private boolean startNewNumber = true;
+
+    public SimpleCalculator() {
+        super("Simple Calculator");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(320, 300);
+        setLayout(new BorderLayout(5, 5));
+
+        display.setHorizontalAlignment(JTextField.RIGHT);
+        display.setEditable(false);
+        display.setFont(new Font("Arial", Font.BOLD, 20));
+        add(display, BorderLayout.NORTH);
+        add(panel, BorderLayout.CENTER);
+
+        String[] labels = {
+                "7", "8", "9", "/",
+                "4", "5", "6", "*",
+                "1", "2", "3", "-",
+                "0", ".", "=", "+"
+        };
+
+        ActionListener listener = new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                handleCommand(e.getActionCommand());
+            }
+        };
+
+        for (String label : labels) {
+            JButton b = new JButton(label);
+            b.setFont(new Font("Arial", Font.BOLD, 16));
+            b.addActionListener(listener);
+            panel.add(b);
+        }
+
+        setVisible(true);
+    }
+
+    private void handleCommand(String cmd) {
+        if (cmd.matches("[0-9.]")) {
+            if (startNewNumber) {
+                display.setText(cmd.equals(".") ? "0." : cmd);
+                startNewNumber = false;
+            } else {
+                display.setText(display.getText() + cmd);
+            }
+        } else if (cmd.equals("=")) {
+            if (!display.getText().isEmpty()) {
+                calculate(Double.parseDouble(display.getText()));
+                display.setText(String.valueOf(result));
+            }
+            lastOp = "=";
+            startNewNumber = true;
+        } else { // + - * /
+            if (!display.getText().isEmpty()) {
+                double value = Double.parseDouble(display.getText());
+                calculate(value);
+            }
+            lastOp = cmd;
+            startNewNumber = true;
+            display.setText(String.valueOf(result));
+        }
+    }
+
+    private void calculate(double value) {
+        switch (lastOp) {
+            case "+": result += value; break;
+            case "-": result -= value; break;
+            case "*": result *= value; break;
+            case "/":
+                if (value == 0) {
+                    JOptionPane.showMessageDialog(this, "Деление на ноль!",
+                            "Ошибка", JOptionPane.ERROR_MESSAGE);
+                    result = 0;
+                } else {
+                    result /= value;
+                }
+                break;
+            default: result = value; // если lastOp == "="
+        }
+    }
+
+    public static void main(String[] args) {
+        new SimpleCalculator();
+    }
+}
